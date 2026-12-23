@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
@@ -11,8 +12,8 @@ import "Model.js" as Model
 // for the bar row.
 Panel {
   id: root
-  moduleName: "ah410.islamic-prayer-times"
-  ipcTarget: "ah410.islamic-prayer-times"
+  moduleName: "io.github.ah410.islamic-prayer-times"
+  ipcTarget: "io.github.ah410.islamic-prayer-times"
 
   property var anchorItem: null
   property var hostWidget: null
@@ -172,7 +173,7 @@ Panel {
     onTriggered: root.requestGeocode()
   }
 
-  readonly property color contentForeground: bar ? bar.foreground : Color.foreground
+  readonly property color contentForeground: bar ? bar.foreground : Commons.Color.foreground
   readonly property string contentFontFamily: bar ? bar.fontFamily : Style.font.family
 
   KeyboardPanel {
@@ -290,7 +291,7 @@ Panel {
                   required property var modelData
                   readonly property bool selected: (root.compact ? "compact" : "full") === modelData.mode
                   text: modelData.label
-                  color: selected ? Style.selectedStateColor(root.contentForeground, Color.accent) : Qt.darker(root.contentForeground, 1.6)
+                  color: selected ? Style.selectedStateColor(root.contentForeground, Commons.Color.accent) : Qt.darker(root.contentForeground, 1.6)
                   font.family: root.contentFontFamily
                   font.pixelSize: Style.font.bodySmall
                   font.bold: selected
@@ -321,7 +322,7 @@ Panel {
                 width: parent.width
                 height: suggestionRow.implicitHeight + Style.space(12)
                 radius: Style.cornerRadius
-                color: index === root.suggestionIndex ? Style.hoverFillFor(root.contentForeground, Color.accent) : "transparent"
+                color: index === root.suggestionIndex ? Style.hoverFillFor(root.contentForeground, Commons.Color.accent) : "transparent"
 
                 Row {
                   id: suggestionRow
@@ -332,7 +333,7 @@ Panel {
 
                   Text {
                     text: modelData.name
-                    color: index === root.suggestionIndex ? Style.hoverStateColor(root.contentForeground, Color.accent) : root.contentForeground
+                    color: index === root.suggestionIndex ? Style.hoverStateColor(root.contentForeground, Commons.Color.accent) : root.contentForeground
                     font.family: root.contentFontFamily
                     font.pixelSize: Style.font.body
                   }
@@ -497,7 +498,7 @@ Panel {
                     horizontalAlignment: Text.AlignRight
                     elide: Text.ElideRight
                     text: root.currentNameFor(modelData.key)
-                    color: expanded ? Style.selectedStateColor(root.contentForeground, Color.accent) : root.contentForeground
+                    color: expanded ? Style.selectedStateColor(root.contentForeground, Commons.Color.accent) : root.contentForeground
                     font.family: root.contentFontFamily
                     font.pixelSize: Style.font.bodySmall
                   }
@@ -519,7 +520,7 @@ Panel {
                     width: parent.width
                     height: Style.space(24)
                     radius: Style.cornerRadius
-                    color: optionHover.hovered ? Style.hoverFillFor(root.contentForeground, Color.accent) : "transparent"
+                    color: optionHover.hovered ? Style.hoverFillFor(root.contentForeground, Commons.Color.accent) : "transparent"
 
                     Text {
                       anchors.left: parent.left
@@ -529,7 +530,7 @@ Panel {
                       anchors.verticalCenter: parent.verticalCenter
                       elide: Text.ElideRight
                       text: modelData.name
-                      color: selected ? Style.selectedStateColor(root.contentForeground, Color.accent) : root.contentForeground
+                      color: selected ? Style.selectedStateColor(root.contentForeground, Commons.Color.accent) : root.contentForeground
                       opacity: selected ? 1 : 0.65
                       font.family: root.contentFontFamily
                       font.pixelSize: Style.font.bodySmall

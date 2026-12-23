@@ -19,6 +19,16 @@ OR
 omarchy plugin add https://github.com/ah410/omarchy-islamic-prayer-times.git --enable
 ```
 
+## Remove
+
+```bash
+omarchy plugin remove io.github.ah410.islamic-prayer-times
+```
+
+If you installed it before version 2.0.0, it is still under the old id
+`ah410.islamic-prayer-times`. Remove that one and add it again with the
+command above; the popup settings start over from the defaults.
+
 ## Usage
 
 Click any prayer in the bar to open the popup. From there you can:

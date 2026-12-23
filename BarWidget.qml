@@ -2,12 +2,13 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 
 BarWidget {
   id: root
-  moduleName: "ah410.islamic-prayer-times"
+  moduleName: "io.github.ah410.islamic-prayer-times"
 
   // Coordinates are read with an explicit finite check rather than `||`,
   // which would treat a perfectly valid 0 as missing and silently relocate
@@ -29,7 +30,7 @@ BarWidget {
   readonly property var displayIndices: root.compact && root.activeIdx !== -1
     ? [root.activeIdx, Model.nextIndex(root.activeIdx)]
     : [0, 1, 2, 3, 4]
-  readonly property color dividerForeground: root.bar ? root.bar.barForeground : Color.foreground
+  readonly property color dividerForeground: root.bar ? root.bar.barForeground : Commons.Color.foreground
 
   property var times: null        // {Fajr, Dhuhr, Asr, Maghrib, Isha} as "HH:mm"
   property string timesDayKey: ""
