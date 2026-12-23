@@ -19,12 +19,10 @@ Panel {
   readonly property var barIdentity: hostWidget || root
 
   function open() {
-    setCenterHoverRevealSuppressed(false)
     root.controller.show()
   }
 
   function close() {
-    setCenterHoverRevealSuppressed(false)
     root.openPicker = ""
     if (root.editingLocation) root.cancelEditingLocation()
     root.controller.hide()
@@ -39,11 +37,6 @@ Panel {
     if (root.bar && typeof root.bar.switchPanelFrom === "function")
       return root.bar.switchPanelFrom(root.barIdentity, direction)
     return false
-  }
-
-  function setCenterHoverRevealSuppressed(value) {
-    if (root.bar && "centerHoverRevealSuppressed" in root.bar)
-      root.bar.centerHoverRevealSuppressed = value
   }
 
   readonly property var times: hostWidget ? hostWidget.times : null
