@@ -19,12 +19,10 @@ Panel {
   readonly property var barIdentity: hostWidget || root
 
   function open() {
-    setCenterHoverRevealSuppressed(false)
     root.controller.show()
   }
 
   function close() {
-    setCenterHoverRevealSuppressed(false)
     root.openPicker = ""
     if (root.editingLocation) root.cancelEditingLocation()
     root.controller.hide()
@@ -39,12 +37,6 @@ Panel {
     if (root.bar && typeof root.bar.switchPanelFrom === "function")
       return root.bar.switchPanelFrom(root.barIdentity, direction)
     return false
-  }
-
-  // Third-party plugins get PluginBarApi, where this is a method, not a settable property.
-  function setCenterHoverRevealSuppressed(value) {
-    if (root.bar && typeof root.bar.setCenterHoverRevealSuppressed === "function")
-      root.bar.setCenterHoverRevealSuppressed(value)
   }
 
   readonly property var times: hostWidget ? hostWidget.times : null
