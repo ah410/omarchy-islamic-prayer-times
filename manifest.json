@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.ah410.islamic-prayer-times",
   "name": "Islamic Prayer Times",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "author": "ah410",
   "license": "MIT",
   "description": "The five daily Islamic prayer times in your bar, with the current prayer highlighted. Set your city, calculation method and Asr school from the popup.",
