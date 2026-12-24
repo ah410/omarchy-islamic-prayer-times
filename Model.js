@@ -99,12 +99,32 @@ function timingsUrl(aladhanDateStr, latitude, longitude, timezone, method, schoo
     "&timezonestring=" + encodeURIComponent(timezone)
 }
 
+// Real responses are around 2 KB. curl stops at this cap but still prints
+// what it got, so a body that reaches it is treated as cut off.
+var MAX_RESPONSE_BYTES = 65536
+
+function curlCommand(url, timeoutSeconds) {
+  return ["curl", "-fsS", "--max-time", String(timeoutSeconds),
+    "--max-filesize", String(MAX_RESPONSE_BYTES), url]
+}
+
+function isOversized(raw) {
+  return String(raw || "").length >= MAX_RESPONSE_BYTES
+}
+
+// Suggestions as you type are opt-in, since every pause in typing sends the
+// field's text to Open-Meteo.
+function liveSearchEnabled(value) {
+  return value === true || value === "true"
+}
+
 // Aladhan can suffix a tz abbreviation, e.g. "05:42 (MST)".
 function stripTzSuffix(value) {
   return String(value || "").replace(/\s*\(.*\)\s*$/, "").replace(/^\s+|\s+$/g, "")
 }
 
 function parseTimingsResponse(raw) {
+  if (isOversized(raw)) return null
   try {
     var data = JSON.parse(String(raw || ""))
     if (!data || data.code !== 200 || !data.data || !data.data.timings) return null
@@ -200,6 +220,7 @@ function dayKey(date) {
 // Carries timezone forward (unlike the weather widget's version) since
 // Aladhan needs it to compute correct prayer times for the picked city.
 function parseGeocodingResults(raw) {
+  if (isOversized(raw)) return []
   try {
     var data = JSON.parse(String(raw || "{}"))
     var results = data.results
@@ -251,6 +272,10 @@ if (typeof module !== "undefined") {
     schoolName: schoolName,
     formatCountdown: formatCountdown,
     timingsUrl: timingsUrl,
+    MAX_RESPONSE_BYTES: MAX_RESPONSE_BYTES,
+    curlCommand: curlCommand,
+    isOversized: isOversized,
+    liveSearchEnabled: liveSearchEnabled,
     stripTzSuffix: stripTzSuffix,
     parseTimingsResponse: parseTimingsResponse,
     minutesSinceMidnight: minutesSinceMidnight,

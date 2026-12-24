@@ -212,6 +212,26 @@ test("dayKey emits zero-padded YYYY-MM-DD and changes across midnight", () => {
   assert.notStrictEqual(M.dayKey(new Date(2026, 7, 18)), M.dayKey(new Date(2026, 7, 19)))
 })
 
+test("curlCommand caps both the time and the response size", () => {
+  assert.deepStrictEqual(M.curlCommand("https://example.test/x", 8), [
+    "curl", "-fsS", "--max-time", "8", "--max-filesize", "65536", "https://example.test/x"
+  ])
+})
+
+test("parseTimingsResponse rejects a valid payload that reaches the size cap", () => {
+  // curl prints what it got before the cap, so a body this long may be cut off.
+  const padded = JSON.stringify({ ...JSON.parse(okResponse), pad: "x".repeat(M.MAX_RESPONSE_BYTES) })
+  assert.strictEqual(M.parseTimingsResponse(padded), null)
+})
+
+test("liveSearchEnabled is off unless explicitly turned on", () => {
+  assert.strictEqual(M.liveSearchEnabled(true), true)
+  assert.strictEqual(M.liveSearchEnabled("true"), true)
+  for (const value of [false, "false", undefined, null, "", 1, "yes"]) {
+    assert.strictEqual(M.liveSearchEnabled(value), false, `should be off: ${String(value)}`)
+  }
+})
+
 const geocoding = JSON.stringify({
   results: [
     { name: "Cairo", admin1: "Cairo Governorate", country: "Egypt", latitude: 30.06263, longitude: 31.24967, timezone: "Africa/Cairo" },
@@ -257,6 +277,11 @@ test("parseGeocodingResults returns an empty list for empty or broken payloads",
   for (const raw of ["", null, "not json", "{}", JSON.stringify({ results: [] })]) {
     assert.deepStrictEqual(M.parseGeocodingResults(raw), [], `should be empty: ${String(raw)}`)
   }
+})
+
+test("parseGeocodingResults rejects a valid payload that reaches the size cap", () => {
+  const padded = JSON.stringify({ ...JSON.parse(geocoding), pad: "x".repeat(M.MAX_RESPONSE_BYTES) })
+  assert.deepStrictEqual(M.parseGeocodingResults(padded), [])
 })
 
 const suggestions = [

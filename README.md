@@ -33,8 +33,10 @@ command above; the popup settings start over from the defaults.
 
 Click any prayer in the bar to open the popup. From there you can:
 
-- Click the city name to search for a different one. Pick a suggestion with
-  the arrow keys or the mouse; times update as soon as it is saved.
+- Click the city name to search for a different one. Type a city and press
+  Enter, then pick a result with the arrow keys or the mouse; times update as
+  soon as it is saved. Turn on **Suggest as I type** under the field if you
+  want results while you type instead.
 - Switch between **Full** (all five prayers) and **Compact** (just the current
   prayer and the next one, with names).
 - Change the **Method** used to calculate Fajr and Isha, and the **Asr**
@@ -55,11 +57,16 @@ Standard Asr.
 ## How it works
 
 Times come from the [Aladhan API](https://aladhan.com/prayer-times-api),
-fetched once a day for your coordinates and timezone. City search uses
+fetched once a day. Each request sends your saved latitude, longitude and
+timezone, plus the calculation method and Asr school. City search uses
 [Open-Meteo's geocoder](https://open-meteo.com/en/docs/geocoding-api), which
-returns the IANA timezone along with the coordinates, so a city change is
-enough on its own. Nothing is sent anywhere else, and there is no account or
-API key.
+only gets the text you searched for and returns the IANA timezone along with
+the coordinates, so a city change is enough on its own. A search goes out when
+you press Enter, or as you type if you turned on suggestions. Nothing is sent
+anywhere else, and there is no account or API key.
+
+Both requests time out after a few seconds, and any response of 64 KB or more
+is dropped and treated as a failed fetch.
 
 If the network is not up yet when the shell starts, the widget retries with a
 backoff up to five minutes until it gets an answer.
@@ -75,6 +82,7 @@ and is written by the popup, so you do not normally need to touch it:
 | `method` | Aladhan calculation method id |
 | `school` | `0` standard, `1` Hanafi |
 | `displayMode` | `full` or `compact` |
+| `liveSearch` | `true` to suggest cities as you type (off by default) |
 
 ## License
 
