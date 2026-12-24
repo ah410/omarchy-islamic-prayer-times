@@ -46,6 +46,7 @@ Panel {
   readonly property bool compact: setting("displayMode", "full") === "compact"
   readonly property int method: Model.sanitizeMethod(setting("method", Model.DEFAULT_METHOD))
   readonly property int school: Model.sanitizeSchool(setting("school", Model.DEFAULT_SCHOOL))
+  readonly property bool liveSearch: Model.liveSearchEnabled(setting("liveSearch", false))
 
   // A plain `new Date()` inside the countdown binding is not a reactive
   // dependency, so the text froze at whatever the time was when the day's
@@ -128,9 +129,25 @@ Panel {
 
   function startGeocode() {
     geocodeActiveQuery = geocodePendingQuery
-    geocodeProc.command = ["curl", "-fsS", "--max-time", "5",
-      "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(geocodeActiveQuery) + "&count=5&language=en&format=json"]
+    geocodeProc.command = Model.curlCommand(
+      "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(geocodeActiveQuery) + "&count=5&language=en&format=json", 5)
     geocodeProc.running = true
+  }
+
+  // Enter searches, then picks once results for the current text are shown.
+  function searchOrCommit() {
+    if (locationSuggestions.length > 0) {
+      commitLocation()
+    } else {
+      geocodeDebounce.stop()
+      requestGeocode()
+    }
+  }
+
+  function setLiveSearch(enabled) {
+    persistSettings({ liveSearch: enabled })
+    if (enabled && editingLocation) geocodeDebounce.restart()
+    else geocodeDebounce.stop()
   }
 
   function setCalculation(key, id) {
@@ -160,7 +177,10 @@ Panel {
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
-        root.locationSuggestions = root.editingLocation ? Model.parseGeocodingResults(text) : []
+        // With live search off, results for text that has since changed are dropped.
+        var current = locationField.text.replace(/^\s+|\s+$/g, "")
+        var fresh = root.liveSearch || current === root.geocodeActiveQuery
+        root.locationSuggestions = root.editingLocation && fresh ? Model.parseGeocodingResults(text) : []
         root.suggestionIndex = 0
         if (root.geocodePendingQuery !== root.geocodeActiveQuery) Qt.callLater(root.startGeocode)
       }
@@ -250,11 +270,20 @@ Panel {
               anchors.right: parent.right
               anchors.rightMargin: Style.space(16)
               anchors.verticalCenter: parent.verticalCenter
-              placeholderText: "Search city"
+              placeholderText: root.liveSearch ? "Search city" : "Search city, then press Enter"
               foreground: root.contentForeground
               font.family: root.contentFontFamily
 
-              onTextChanged: if (root.editingLocation) geocodeDebounce.restart()
+              onTextChanged: {
+                if (!root.editingLocation) return
+                if (root.liveSearch) {
+                  geocodeDebounce.restart()
+                } else {
+                  // Stale results would let Enter save a city the text no longer matches.
+                  root.locationSuggestions = []
+                  root.suggestionIndex = 0
+                }
+              }
 
               Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_Escape) {
@@ -267,7 +296,7 @@ Panel {
                   if (root.suggestionIndex > 0) root.suggestionIndex--
                   event.accepted = true
                 } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                  root.commitLocation()
+                  root.searchOrCommit()
                   event.accepted = true
                 }
               }
@@ -303,6 +332,53 @@ Panel {
                     onClicked: root.setDisplayMode(modelData.mode)
                   }
                 }
+              }
+            }
+          }
+
+          // ---- Shown before anything is sent: where search text goes, and
+          //      the opt-in for suggestions as you type.
+          Item {
+            visible: root.editingLocation
+            width: parent.width
+            height: Math.max(searchNote.implicitHeight, liveSearchRow.implicitHeight)
+
+            Text {
+              id: searchNote
+              anchors.left: parent.left
+              anchors.leftMargin: Style.space(16)
+              anchors.right: liveSearchRow.left
+              anchors.rightMargin: Style.space(10)
+              anchors.verticalCenter: parent.verticalCenter
+              wrapMode: Text.WordWrap
+              text: root.liveSearch
+                ? "What you type is sent to Open-Meteo to find cities."
+                : "Press Enter to search. Your search is sent to Open-Meteo."
+              color: Qt.darker(root.contentForeground, 1.5)
+              font.family: root.contentFontFamily
+              font.pixelSize: Style.font.caption
+            }
+
+            Row {
+              id: liveSearchRow
+              anchors.right: parent.right
+              anchors.rightMargin: Style.space(16)
+              anchors.verticalCenter: parent.verticalCenter
+              spacing: Style.space(6)
+
+              Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Suggest as I type"
+                color: Qt.darker(root.contentForeground, 1.5)
+                font.family: root.contentFontFamily
+                font.pixelSize: Style.font.caption
+              }
+
+              ToggleSwitch {
+                anchors.verticalCenter: parent.verticalCenter
+                checked: root.liveSearch
+                foreground: root.contentForeground
+                onToggled: root.setLiveSearch(!root.liveSearch)
               }
             }
           }
@@ -543,6 +619,19 @@ Panel {
                 }
               }
             }
+          }
+
+          // ---- What the daily fetch sends.
+          Text {
+            width: parent.width
+            leftPadding: Style.space(16)
+            rightPadding: Style.space(16)
+            bottomPadding: Style.space(4)
+            wrapMode: Text.WordWrap
+            text: "Times come from Aladhan, which gets your coordinates, timezone, method and Asr school."
+            color: Qt.darker(root.contentForeground, 1.6)
+            font.family: root.contentFontFamily
+            font.pixelSize: Style.font.caption
           }
         }
       }

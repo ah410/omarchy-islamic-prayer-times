@@ -39,9 +39,9 @@ BarWidget {
 
   function refresh() {
     var now = new Date()
-    fetchProc.command = ["curl", "-fsS", "--max-time", "8",
+    fetchProc.command = Model.curlCommand(
       Model.timingsUrl(Model.aladhanDateParam(now), root.latitude, root.longitude,
-        root.timezone, root.method, root.school)]
+        root.timezone, root.method, root.school), 8)
     fetchProc.running = true
   }
 
