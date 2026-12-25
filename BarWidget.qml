@@ -158,25 +158,32 @@ BarWidget {
     }
   }
 
+  // Each side of a prayer: neighbouring prayers sit about 14px apart (18px on
+  // a 1.25x display).
+  readonly property int entryPadding: Style.space(7)
+
   RowLayout {
     id: content
     anchors.fill: parent
-    spacing: Style.space(2)
+    spacing: 0
 
+    // Built-in icons leave about 6px of their slot empty, so the extra left
+    // margin puts the divider the same distance from both neighbours.
     Rectangle {
       visible: !root.vertical
       Layout.preferredWidth: 2
       Layout.fillHeight: true
       Layout.topMargin: Style.space(5)
       Layout.bottomMargin: Style.space(5)
-      Layout.rightMargin: Style.space(1)
-      color: Qt.rgba(root.dividerForeground.r, root.dividerForeground.g, root.dividerForeground.b, 0.4)
+      Layout.leftMargin: Style.space(5)
+      Layout.rightMargin: Style.space(3)
+      color: Qt.rgba(root.dividerForeground.r, root.dividerForeground.g, root.dividerForeground.b, 0.7)
     }
 
     GridLayout {
       id: grid
       columns: root.vertical ? 1 : root.displayIndices.length
-      columnSpacing: root.vertical ? 0 : Style.space(1)
+      columnSpacing: 0
       rowSpacing: root.vertical ? Style.space(2) : 0
 
       Repeater {
@@ -196,11 +203,11 @@ BarWidget {
           // Kept only so hasVisualContent/tooltips still work; the visible
           // content is the Row below. Icon glyphs don't share one advance
           // width, so a literal space between glyph and text renders at a
-          // different size per prayer — real layout spacing plus a
-          // fixed-width glyph cell keeps every entry identical.
+          // different size per prayer — real layout spacing plus an
+          // ink-sized glyph keeps the gap identical.
           text: hhmm === "" ? "" : (glyph + " " + (root.compact ? prayerKey + " " : "") + timeLabel)
           labelVisible: false
-          fixedWidth: hhmm === "" ? 0 : contentRow.implicitWidth + Style.space(12)
+          fixedWidth: hhmm === "" ? 0 : contentRow.implicitWidth + root.entryPadding * 2
           // The theme's accent/urgent color can be darker than the normal
           // foreground (Solitude's `red` is a gray), which would render the
           // current prayer dimmer than the rest. Brightness plus weight is
@@ -221,20 +228,35 @@ BarWidget {
             visible: prayerButton.hhmm !== ""
             opacity: prayerButton.active ? 1 : 0.55
 
-            Text {
-              // Uniform cell, glyph centered in it. The glyphs have
-              // different ink widths (the ray-bearing sunrise/sunset and
-              // the cloud are wider than the plain sun and moon), so a
-              // shared cell is what keeps every entry the same shape;
-              // centering spreads the leftover space evenly instead of
-              // letting the widest glyphs crowd the time.
-              width: Style.space(18)
-              horizontalAlignment: Text.AlignHCenter
+            // The suns overflow their advance width and the moon doesn't, so
+            // the glyph is sized by its ink to keep the gap to the label equal.
+            TextMetrics {
+              id: glyphInk
               text: prayerButton.glyph
-              color: prayerButton.foreground
               font.family: prayerButton.fontFamily
               font.pixelSize: prayerButton.fontSize
-              renderType: Text.NativeRendering
+            }
+            TextMetrics {
+              id: labelInk
+              text: root.compact ? prayerButton.prayerKey : prayerButton.timeLabel
+              font.family: prayerButton.fontFamily
+              font.pixelSize: prayerButton.fontSize
+              font.bold: prayerButton.active
+            }
+
+            Item {
+              width: Math.round(glyphInk.tightBoundingRect.width - labelInk.tightBoundingRect.x)
+              height: glyphText.implicitHeight
+
+              Text {
+                id: glyphText
+                x: Math.round(-glyphInk.tightBoundingRect.x)
+                text: prayerButton.glyph
+                color: prayerButton.foreground
+                font.family: prayerButton.fontFamily
+                font.pixelSize: prayerButton.fontSize
+                renderType: Text.NativeRendering
+              }
             }
             Text {
               visible: root.compact
