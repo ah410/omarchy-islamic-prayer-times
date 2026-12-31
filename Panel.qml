@@ -253,6 +253,7 @@ Panel {
                 anchors.verticalCenter: parent.verticalCenter
               }
               Text {
+                textFormat: Text.PlainText
                 text: root.locationName.toUpperCase()
                 color: Qt.darker(root.contentForeground, 1.4)
                 font.family: root.contentFontFamily
@@ -408,6 +409,7 @@ Panel {
                   spacing: Style.space(8)
 
                   Text {
+                    textFormat: Text.PlainText
                     text: modelData.name
                     color: index === root.suggestionIndex ? Style.hoverStateColor(root.contentForeground, Commons.Color.accent) : root.contentForeground
                     font.family: root.contentFontFamily
@@ -415,6 +417,7 @@ Panel {
                   }
                   Text {
                     visible: text !== ""
+                    textFormat: Text.PlainText
                     text: modelData.description
                     color: Qt.darker(root.contentForeground, 1.5)
                     font.family: root.contentFontFamily
