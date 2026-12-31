@@ -4,8 +4,7 @@ A bar widget for the [Omarchy](https://omarchy.org) Quickshell bar. It shows
 Fajr, Dhuhr, Asr, Maghrib and Isha, keeps the current prayer highlighted, and
 opens a popup where you can set your city, calculation method and Asr school.
 
-`Vibe-coded with some final human touches`
-
+> **Written using Claude Code**
 
 ## Install
 
